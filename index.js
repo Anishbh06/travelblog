@@ -7,7 +7,11 @@ const nodemailer = require('nodemailer');
 
 const app = express();
 
-const db = 'mongodb+srv://adnanuso2001:adnan@everywhere.jb0urwl.mongodb.net/every'; 
+const db = process.env.MONGODB_URI;
+if (!db) {
+  console.error('Set MONGODB_URI before starting the server');
+  process.exit(1);
+} 
 
 mongoose
   .connect(db, { useNewUrlParser: true, useUnifiedTopology: true })
@@ -25,14 +29,14 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-const PORT = 10000;
+const PORT = process.env.PORT || 10000;
 
 const transporter = nodemailer.createTransport({
   host: 'sandbox.smtp.mailtrap.io',
   port: 2525,
   auth: {
-      user: 'c40af587f1e4ba', 
-      pass: '46ed76f9f69984',
+      user: process.env.SMTP_USER, 
+      pass: process.env.SMTP_PASS,
   }
 });
 
